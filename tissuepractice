@@ -1,0 +1,175 @@
+DROP TABLE if exists `manager`;
+DROP TABLE if exists `member`;
+DROP TABLE if exists `notice`;
+DROP TABLE if exists `penalty`;
+DROP TABLE if exists `request`;
+DROP TABLE if exists `review`;
+DROP TABLE if exists `station`;
+DROP TABLE if exists `toilet`;
+DROP TABLE if exists `declaration`;
+
+
+
+CREATE TABLE if not exists `manager`
+(
+    `manager_id`    VARCHAR(20) NOT NULL COMMENT '아이디',
+    `manager_pwd`    VARCHAR(20) NOT NULL COMMENT '비밀번호',
+ PRIMARY KEY ( `manager_id` )
+) COMMENT = '관리자';
+
+-- ALTER TABLE `manager`
+--  ADD CONSTRAINT `manager_PK` PRIMARY KEY ( `manager_id` );
+
+CREATE TABLE if not exists `member`
+(
+    `member_id`    VARCHAR(20) NOT NULL COMMENT '아이디',
+    `member_pwd`    VARCHAR(20) NOT NULL COMMENT '비밀번호',
+    `member_bdate`    DATE NOT NULL COMMENT '생년월일',
+    `email`    VARCHAR(40) NOT NULL COMMENT '이메일',
+    `member_name`    VARCHAR(30) NOT NULL COMMENT '이름',
+    `member_gender`    VARCHAR(10) NOT NULL CHECK (`member_gender` IN ('M', 'F')) COMMENT '성별',
+    `end_status`    BOOLEAN default NULL COMMENT '회원탈퇴상태',
+    `end_date`    DATE default NULL COMMENT '탈퇴 날짜',
+ PRIMARY KEY ( `member_id` )
+) COMMENT = '사용자';
+
+-- ALTER TABLE `member`
+--  ADD CONSTRAINT `member_PK` PRIMARY KEY ( `member_id` );
+
+CREATE TABLE if not exists `notice`
+(
+    `notice_content`    VARCHAR(255) NOT NULL COMMENT '내용',
+    `notice_title`    VARCHAR(30) NOT NULL COMMENT '제목',
+    `notice_date`    DATE NOT NULL COMMENT '날짜',
+    `notice_no`    INTEGER NOT NULL auto_increment COMMENT '공지사항번호',
+ PRIMARY KEY ( `notice_no` )
+) COMMENT = '공지사항';
+
+-- ALTER TABLE `notice`
+--  ADD CONSTRAINT `notice_PK` PRIMARY KEY ( `notice_no` );
+
+CREATE TABLE if not exists `penalty`
+(
+    `total_penalty`    INTEGER NOT NULL COMMENT '총 벌점',
+    `penalty_status`    VARCHAR(5) NOT NULL COMMENT '제재상태',
+    `member_id`    VARCHAR(20) NOT NULL COMMENT '아이디',
+ PRIMARY KEY ( `member_id` ),
+ foreign key(`member_id`) references `member`(`member_id`)
+) COMMENT = '벌점';
+
+-- ALTER TABLE `penalty`
+--  ADD CONSTRAINT `penalty_PK` PRIMARY KEY ( `member_id` );
+
+CREATE TABLE if not exists `request`
+(
+    `req_content`    VARCHAR(255) NOT NULL COMMENT '문의내용',
+    `req_type`    VARCHAR(10) NOT NULL COMMENT '문의유형',
+    `req_date`    DATETIME NOT NULL COMMENT '문의날짜',
+    `req_status`    VARCHAR(5) NOT NULL COMMENT '문의상태',
+    `answer`    VARCHAR(255) DEFAULT null COMMENT '답변',
+    `req_title`    VARCHAR(20) NOT NULL COMMENT '문의제목',
+    `req_no`    INTEGER NOT NULL auto_increment COMMENT '문의번호',
+    `member_id`    VARCHAR(20) NOT NULL COMMENT '아이디',
+ PRIMARY KEY ( `req_no` ),
+ foreign key(`member_id`) references `member`(`member_id`)
+) COMMENT = '문의';
+
+-- ALTER TABLE `request`
+--  ADD CONSTRAINT `request_PK` PRIMARY KEY ( `req_no` );
+
+
+
+CREATE TABLE if not exists `station`
+(
+    `station_name`    VARCHAR(15) NOT NULL COMMENT '역명',
+    `station_no`    VARCHAR(5) NOT NULL COMMENT '역번호',
+    `station_add`    VARCHAR(255) NOT NULL COMMENT '주소',
+ PRIMARY KEY ( `station_name` )
+) COMMENT = '지하철역';
+
+-- ALTER TABLE `station`
+--  ADD CONSTRAINT `station_PK` PRIMARY KEY ( `station_name` );
+
+CREATE TABLE if not exists `toilet`
+(
+    `toilet_name`    VARCHAR(30) NOT NULL COMMENT '화장실명',
+    `toilet_location`    VARCHAR(50) NOT NULL COMMENT '위치',
+    `station_name`    VARCHAR(15) NOT NULL COMMENT '역명',
+    `toilet_img`    VARCHAR(255) COMMENT '화장실이미지',
+ PRIMARY KEY ( `station_name`,`toilet_location` ),
+ foreign key(`station_name`) references `station`(`station_name`)
+) COMMENT = '화장실';
+
+-- ALTER TABLE `toilet`
+--  ADD CONSTRAINT `toilet_PK` PRIMARY KEY ( `station_name`,`toilet_location` );
+
+CREATE TABLE if not exists `review`
+(
+    `review_content`    VARCHAR(255) NOT NULL COMMENT '내용',
+    `review_score`    INTEGER NOT NULL COMMENT '별점',
+    `review_no`    integer NOT NULL auto_increment COMMENT '리뷰번호',
+    `member_id`    VARCHAR(20) NOT NULL COMMENT '리뷰 쓴 사람',
+    `station_name`    VARCHAR(15) NOT NULL COMMENT '역명',
+    `toilet_location`    VARCHAR(50) NOT NULL COMMENT '위치',
+    `review_date`    DATE NOT NULL COMMENT '날짜',
+ PRIMARY KEY ( `review_no` ),
+ foreign key(`member_id`) references `member`(`member_id`),
+--  foreign key() references `station`(),
+ foreign key(`station_name`,`toilet_location`) references `toilet`(`station_name`,`toilet_location`)
+) COMMENT = '리뷰';
+
+-- ALTER TABLE `review`
+--  ADD CONSTRAINT `review_PK` PRIMARY KEY ( `review_no` );
+
+
+CREATE TABLE  if not exists `declaration`
+(
+    `review_no`    integer auto_increment NOT NULL   COMMENT  '리뷰번호',
+    `member_id`    VARCHAR(20) NOT NULL COMMENT '신고 한 사람',
+ PRIMARY KEY ( `review_no`,`member_id` ),
+ foreign key(`review_no`) references `review`(`review_no`),
+ foreign key(`member_id`) references `member`(`member_id`)
+) COMMENT = '신고';
+
+-- ALTER TABLE `declaration`
+--  ADD CONSTRAINT `declaration_PK` PRIMARY KEY ( `review_no`,`member_id` );
+
+
+insert into member value ('hong123','1234','2001-01-01','hong12@gmail.com','홍길동','m',null,null);
+insert into member value ('yu456','1111','2005-12-12','yu12@gmail.com','유관순','f',null,null);
+insert into member value ('lee789','2222','1999-07-30','lee12@gmail.com','이순신','m',null,null);
+insert into member value ('park789','3333','1999-07-30','park12@gmail.com','박찬호','m',null,null);
+insert into member value ('sin789','2222','1999-07-30','sin12@gmail.com','신사임당','f',null,null);
+
+insert into manager value ('man123','pass123');
+
+insert into station value ('미사역','555','경기도 하남시 미사강변동로 지하 90(망월동)');
+insert into station value ('강일역','554','서울특별시 강동구 고덕로 지하 456');
+
+insert into toilet value('지하1층 외부화장실','대합실 지하1층 5번 출구옆','미사역',null);
+insert into toilet value('지하1층 내부화장실','대합실 지하1층 승강장 상선 내부계단옆','미사역',null);
+insert into toilet value('지하2층 외부 화장실','대합실 지하2층 4번출구측','강일역',null);
+insert into toilet value('지하2층 외부 화장실','대합실 지하2층 3번출구측','강일역',null);
+
+insert into review value('더러워요',2,1,'hong123','미사역','대합실 지하1층 5번 출구옆','2025-09-05');
+insert into review value('더러워요',2,null,'hong123','미사역','대합실 지하1층 승강장 상선 내부계단옆','2025-09-05');
+insert into review value('더러워요',2,null,'hong123','강일역','대합실 지하2층 4번출구측','2025-09-05');
+insert into review value('더러워요',2,null,'hong123','강일역','대합실 지하2층 3번출구측','2025-09-05');
+insert into review value('더러워요',2,null,'yu456','강일역','대합실 지하2층 3번출구측','2025-09-05');
+insert into review value('더러워요',2,null,'yu456','강일역','대합실 지하2층 3번출구측','2025-09-05');
+insert into review value('더러워요',2,null,'yu456','강일역','대합실 지하2층 3번출구측','2025-09-05');
+insert into review value('더러워요',2,null,'yu456','강일역','대합실 지하2층 3번출구측','2025-09-05');
+
+insert into declaration value (1,'yu456');
+insert into declaration value (1,'lee789');
+insert into declaration value (1,'park789');
+insert into declaration value (1,'sin789');
+insert into declaration value (2,'yu456');
+insert into declaration value (2,'lee789');
+insert into declaration value (2,'park789');
+insert into declaration value (3,'sin789');
+
+insert into declaration value (6,'lee789');
+insert into declaration value (6,'park789');
+insert into declaration value (6,'sin789');
+
