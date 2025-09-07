@@ -1,0 +1,30 @@
+SELECT * FROM tissuedb.review;
+
+-- 서브 쿼리
+select 
+	   r.member_id,
+	   d.review_no as `리뷰 번호`,
+	   count(d.member_id) as `신고 횟수`
+  from declaration d
+  join review r on r.review_no = d.review_no
+  join `member` m on m.member_id = r.member_id
+  group by d.review_no
+  having count(d.member_id)>=2;
+        
+select 
+	   d.member_id,
+	   count(d.`리뷰 번호`) as `총 벌점`
+  from (select
+			  r.member_id,
+			  d.review_no as `리뷰 번호`,
+			  count(d.member_id) as `신고 횟수`
+          from declaration d
+          join review r on r.review_no = d.review_no
+		  join `member` m on m.member_id = r.member_id
+        group by d.review_no
+        having count(d.member_id)>=2) d
+          join review r on r.review_no = d.`리뷰 번호`
+          group by d.member_id;
+        
+
+        
